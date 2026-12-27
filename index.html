@@ -131,6 +131,18 @@ dialog header{background:none;border:0;border-radius:0;box-shadow:none;backdrop-
 .head button{min-height:30px}
 .foot{padding:5px 12px}
 pre{flex:none;padding-bottom:40px}
+.faq details{border-top:1px solid var(--line);padding:12px 0}.faq details:first-of-type{margin-top:12px}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted);margin-top:6px}
+/* FAQ modern */
+.faq details,.faq details:first-of-type{margin-top:10px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--field)}
+.faq details[open]{border-color:var(--red)}
+.faq summary{display:flex;align-items:center;gap:12px;padding:12px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#ff1f3d22;border:1px solid #ff1f3d66}
+.faq summary::after{content:"+";margin-left:auto;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;background:#ffffff14;font-size:18px;transition:transform .2s}
+.faq details[open] summary i{background:var(--red);color:#fff}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--red)}
+.faq p{margin:0;padding:0 14px 14px 62px}
+header{position:static}
 </style>
 </head>
 <body>
@@ -184,6 +196,14 @@ pre{flex:none;padding-bottom:40px}
 <section class="box panel" id="historyPanel" hidden>
   <div class="head"><strong>Riwayat</strong><button id="clearHistory"><i class="fa-solid fa-trash"></i> Hapus riwayat</button></div>
   <div id="historyList"></div>
+</section>
+
+<section class="box panel faq">
+  <strong class="hand">Pertanyaan</strong>
+  <details><summary><i class="fa-solid fa-lock"></i> Apa itu Encode?</summary><p>Mengubah teks atau kode ke format lain, misalnya Base64.</p></details>
+  <details><summary><i class="fa-solid fa-lock-open"></i> Apa itu Decode?</summary><p>Mengembalikan hasil encode ke bentuk aslinya.</p></details>
+  <details><summary><i class="fa-solid fa-user-secret"></i> Apa itu Obfuscate?</summary><p>Mengacak kode JavaScript supaya susah dibaca, tapi tetap bisa jalan.</p></details>
+  <details><summary><i class="fa-solid fa-wand-magic-sparkles"></i> Apa itu Deobfuscate?</summary><p>Merapikan kode yang diacak. Kode asli belum tentu balik sepenuhnya.</p></details>
 </section>
 
 <section class="box panel">
