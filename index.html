@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>ENC & DEC By RansVelt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1016;--panel:#171a23;--field:#1f2330;--line:#282d3b;--red:#f43f5e;--text:#eef0f6;--muted:#9aa1b4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}
+.app{max-width:1280px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+h1 span{color:var(--red)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+button,select{font:600 13px Inter,system-ui,sans-serif;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--red)}
+select:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tools{padding:12px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.modes button{background:none;border:0;padding:0 4px}
+.modes button.active{background:var(--red)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{color:var(--muted);font-size:12px;display:grid;gap:4px}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor{overflow:hidden;min-width:0}
+.editor:focus-within,.editor.drag{border-color:var(--red)}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.head div{display:flex;gap:6px}
+.head button{min-height:34px;padding:0 10px;font-size:12px}
+.body{display:flex;height:min(55vh,500px);min-height:280px}
+pre,textarea{font:13px/22px 'JetBrains Mono',monospace;padding:12px}
+pre{color:#606779;text-align:right;overflow:hidden;min-width:46px;border-right:1px solid var(--line)}
+textarea{flex:1;min-width:0;background:none;color:var(--text);border:0;outline:0;resize:none;white-space:pre}
+.foot{padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.primary{background:var(--red);border-color:var(--red);padding:0 32px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.info article,.panel{padding:16px}
+.info p,footer,small{color:var(--muted);font-size:13px}
+.panel{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+a{color:var(--red);margin-right:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2a2f3f;padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:800px){.work,.info{grid-template-columns:1fr}.modes{grid-template-columns:repeat(3,1fr)}textarea,pre{font-size:16px}}
+@media(max-width:480px){.options{grid-template-columns:1fr}.primary{width:100%}}
+
+h1,strong{font-family:'Plus Jakarta Sans',sans-serif}
+header{padding:12px 16px;background:#171a23cc;border:1px solid var(--line);border-radius:16px;position:sticky;top:8px;z-index:9;backdrop-filter:blur(14px)}
+.box{background:var(--red);box-shadow:0 18px 40px #0006,inset 0 1px #ffffff0d}
+.hand{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C45 4 120 2 196 6M22 12C75 8 130 8 178 10' fill='none' stroke='%23f43f5e' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% .4em no-repeat;padding-bottom:.28em}
+.hero{text-align:center;padding:22px 8px 26px}
+.hero h2{font:800 clamp(30px,6vw,52px)/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:-1.5px}
+.hero p{color:var(--muted);margin-top:10px}
+.note{font:700 22px Caveat,cursive;color:#fbbf24;display:inline-block;transform:rotate(-2deg);margin-top:8px}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:12px}
+i{color:var(--red)}
+.active i,.primary i{color:#fff}
+button{transition:transform .15s,border-color .15s}
+button:active{transform:scale(.96)}
+.primary{background:var(--red);box-shadow:0 8px 24px #f43f5e55}
+.modes button.active{background:var(--red);box-shadow:0 4px 16px #f43f5e55}
+.options select{display:none}
+.pick{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left}
+.pick span{flex:1}
+.pick:disabled{opacity:.4}
+dialog{margin:auto;width:min(560px,calc(100% - 24px));max-height:80vh;padding:16px;background:#141720;color:var(--text);border:1px solid #f43f5e66;border-radius:18px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog header{position:static;margin-bottom:12px}
+dialog input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
+.grid button{display:flex;align-items:center;gap:10px;min-height:54px;text-align:left}
+.grid button.on{border-color:var(--red);background:#38111f}
+.info strong{display:inline-block;margin-bottom:6px}
+.info article>i{display:block;font-size:22px;margin-bottom:10px}
+
+/* Liquid glass, warna menyala */
+:root{--bg:#0a0b1a;--red:#ff1f6b;--cyan:#00e5ff;--lime:#b6ff00;--yellow:#ffe600;--line:#ffffff33;--field:#ffffff14;--muted:#cdd2ee}
+body{background:var(--bg);min-height:100vh}
+.blob{position:fixed;z-index:-1;border-radius:42% 58% 55% 45%;filter:blur(50px);opacity:.6;animation:float 16s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(60px,50px) rotate(40deg)}}
+.box,header,dialog,#toast{background:#ffffff12;border:1px solid var(--line);backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 1px #ffffff80,inset 0 -8px 20px #ffffff0a,0 16px 40px #0007;border-radius:24px}
+dialog{background:#171935d9}
+#toast{background:#171935e6;border-radius:99px}
+button,.chips span,dialog input{background:var(--field);border-color:var(--line);border-radius:99px;box-shadow:inset 0 1px 1px #ffffff55}
+.pick,.grid button{border-radius:16px}
+.modes{background:#0004;border-radius:22px}
+.modes button{box-shadow:none}
+.modes button.active,.primary{background:var(--red);color:#fff;box-shadow:0 0 22px #ff1f6baa,inset 0 1px 2px #fff9}
+.grid button.on{background:#ff1f6b55}
+h1 span,a{color:var(--cyan)}
+i{color:var(--cyan)}
+.info article:nth-child(2)>i,.chips span:nth-child(2) i{color:var(--lime)}
+.info article:nth-child(3)>i,.chips span:nth-child(3) i{color:var(--yellow)}
+.active i,.primary i{color:#fff}
+.note{color:var(--yellow);text-shadow:0 0 14px #ffe60088}
+.hand{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C45 4 120 2 196 6M22 12C75 8 130 8 178 10' fill='none' stroke='%23ff1f3d' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+textarea[readonly]{color:var(--lime)}
+@media(prefers-reduced-motion:reduce){.blob{animation:none}}
+
+/* Hitam + merah */
+:root{--bg:#000;--red:#ff1f3d;--cyan:#ff4d63;--lime:#ff1f3d;--yellow:#ff7a88;--line:#ffffff24;--muted:#b9b9c2}
+.deco{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.deco svg{position:absolute;fill:none;stroke:#ff1f3d;stroke-width:2;opacity:.55}
+.deco b{position:absolute;width:190px;height:190px;border-radius:50%;background:#ff1f3d;filter:blur(80px);opacity:.45}
+.box,header{border-color:#ff1f3d55}
+dialog,#toast{background:#110508e6;border-color:#ff1f3d77}
+.modes button.active,.primary{box-shadow:0 0 22px #ff1f3daa,inset 0 1px 2px #fff7}
+.grid button.on{background:#ff1f3d55}
+.note{text-shadow:0 0 14px #ff1f3d99}
+textarea[readonly]{color:#ff8b98}
+
+/* Tanpa bingkai dobel dan tanpa efek mirip gradasi */
+dialog header{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.box,header,dialog,#toast{box-shadow:0 0 0 1px #ff1f3d18}
+.modes{background:none;padding:0;gap:6px}
+.modes button.active,.primary{box-shadow:none}
+.note{text-shadow:none}
+/* Input dan output ringkas */
+.body{height:200px;min-height:0}
+.head{padding:8px 10px}
+.head button{min-height:30px}
+.foot{padding:5px 12px}
+pre{flex:none;padding-bottom:40px}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true">
+<svg style="top:-90px;right:-90px" width="320" height="320" viewBox="0 0 320 320"><circle cx="160" cy="160" r="150"/><circle cx="160" cy="160" r="112" stroke-dasharray="4 12"/><circle cx="160" cy="160" r="72"/></svg>
+<svg style="bottom:-40px;left:-40px" width="260" height="260" viewBox="0 0 260 260"><path d="M0 70L190 260M0 120L140 260M0 170L90 260M0 220L40 260"/></svg>
+
+</div>
+
+<main class="app">
+<header>
+  <div><h1>ENC & DEC <span>By RansVelt</span></h1><small>Semua diproses di browser lu.</small></div>
+  <button id="historyBtn"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button>
+</header>
+
+<div class="hero">
+  <h2>Code <span class="hand">Workspace</span></h2>
+  <p>Encode, decode, dan rapikan kode dalam <span class="hand">satu tempat</span>.</p>
+  <span class="note">pilih mode dulu, baru proses ↓</span>
+</div>
+<section class="box tools">
+  <div class="modes" id="modes">
+    <button class="active" data-m="encode"><i class="fa-solid fa-lock"></i> Encode</button><button data-m="decode"><i class="fa-solid fa-lock-open"></i> Decode</button><button data-m="obfuscate"><i class="fa-solid fa-user-secret"></i> Obfuscate</button><button data-m="deobfuscate"><i class="fa-solid fa-wand-magic-sparkles"></i> Deobfuscate</button><button data-m="beautify"><i class="fa-solid fa-wand-magic"></i> Beautify</button><button data-m="minify"><i class="fa-solid fa-compress"></i> Minify</button>
+  </div>
+  <div class="options">
+    <label>Bahasa<select id="lang"></select></label>
+    <label>Metode encoding<select id="method"></select></label>
+  </div>
+</section>
+
+<section class="work">
+  <div class="box editor" id="drop">
+    <div class="head"><strong><i class="fa-solid fa-file-code"></i> <span class="hand">Input</span></strong><div><button id="uploadBtn"><i class="fa-solid fa-upload"></i> Upload</button><button id="pasteBtn"><i class="fa-solid fa-paste"></i> Paste</button><button id="clearBtn"><i class="fa-solid fa-trash"></i> Hapus</button></div></div>
+    <div class="body"><pre id="inLines">1</pre><textarea id="input" wrap="off" spellcheck="false" aria-label="Input" placeholder="Tempel kode atau tarik file ke sini"></textarea></div>
+    <div class="foot" id="inCount">0 karakter</div>
+    <input type="file" id="file" hidden>
+  </div>
+  <div class="box editor">
+    <div class="head"><strong><i class="fa-solid fa-circle-check"></i> <span class="hand">Output</span></strong><div><button id="copyBtn"><i class="fa-solid fa-copy"></i> Salin</button><button id="downloadBtn"><i class="fa-solid fa-download"></i> Download</button></div></div>
+    <div class="body"><pre id="outLines">1</pre><textarea id="output" wrap="off" readonly aria-label="Output" placeholder="Hasil muncul di sini"></textarea></div>
+    <div class="foot" id="outCount">0 karakter</div>
+  </div>
+</section>
+
+<div class="actions">
+  <button class="primary" id="runBtn"><i class="fa-solid fa-play"></i> Proses (Ctrl+Enter)</button>
+  <button id="swapBtn"><i class="fa-solid fa-right-left"></i> Tukar</button>
+  <button id="resetBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+</div>
+
+<section class="box panel" id="historyPanel" hidden>
+  <div class="head"><strong>Riwayat</strong><button id="clearHistory"><i class="fa-solid fa-trash"></i> Hapus riwayat</button></div>
+  <div id="historyList"></div>
+</section>
+
+<section class="box panel">
+  <strong class="hand">Kontak</strong><br>
+  <a href="https://t.me/RansVelt" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Telegram @RansVelt</a>
+  <a href="mailto:ransvelt@gmail.com"><i class="fa-solid fa-envelope"></i> ransvelt@gmail.com</a>
+</section>
+<footer>© RansVelt ID</footer>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/terser@5.31.6/dist/bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/javascript-obfuscator@4.1.1/dist/index.browser.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const input=$('input'),output=$('output'),KEY='rv_enc_history';
+let mode='encode',history_=[];
+try{const h=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(h))history_=h}catch{}
+
+const fill=(el,list)=>list.forEach(([v,n])=>el.add(new Option(n,v)));
+fill($('lang'),[['auto','Auto Detect'],['javascript','JavaScript'],['typescript','TypeScript'],['html','HTML'],['css','CSS'],['json','JSON'],['python','Python'],['php','PHP'],['sql','SQL'],['xml','XML'],['generic','Teks biasa']]);
+fill($('method'),[['base64','Base64'],['url','URL'],['html','HTML Entity'],['hex','Hexadecimal'],['binary','Binary'],['unicode','Unicode Escape'],['rot13','ROT13'],['caesar','Caesar (+3)']]);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2500)}
+function update(){
+  setTimeout(()=>{$('inLines').scrollTop=input.scrollTop;$('outLines').scrollTop=output.scrollTop});
+  for(const [el,l,c] of [[input,'inLines','inCount'],[output,'outLines','outCount']]){
+    $(l).textContent=el.value.split('\n').map((_,i)=>i+1).join('\n');
+    $(c).textContent=el.value.length.toLocaleString('id-ID')+' karakter';
+  }
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+  $('method').disabled=!['encode','decode'].includes(m);
+}
+
+/* Encoding */
+const bytes=s=>Array.from(new TextEncoder().encode(s));
+const text=a=>new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(a));
+const shift=(s,n)=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n+26)%26+b)});
+const b64=s=>btoa(bytes(s).map(b=>String.fromCharCode(b)).join(''));
+const unb64=s=>text(Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const radix=(s,r,w)=>bytes(s).map(b=>b.toString(r).padStart(w,'0')).join(' ');
+const codec={
+  base64:[b64,unb64],
+  url:[encodeURIComponent,decodeURIComponent],
+  html:[s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+    s=>{const t=document.createElement('textarea');t.innerHTML=s.replace(/</g,'&lt;');return t.value}],
+  hex:[s=>radix(s,16,2),s=>{
+    const c=s.replace(/[\s,]/g,'');
+    if(c.length%2||/[^0-9a-f]/i.test(c))throw Error('Format hex tidak valid.');
+    return text((c.match(/../g)||[]).map(x=>parseInt(x,16)));
+  }],
+  binary:[s=>radix(s,2,8),s=>{
+    const p=s.trim().split(/\s+/);
+    if(p.some(x=>!/^[01]{8}$/.test(x)))throw Error('Binary harus kelompok 8 bit.');
+    return text(p.map(x=>parseInt(x,2)));
+  }],
+  unicode:[s=>s.split('').map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join(''),
+    s=>s.replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})/gi,(_,a,b)=>a?String.fromCodePoint(parseInt(a,16)):String.fromCharCode(parseInt(b,16)))],
+  rot13:[s=>shift(s,13),s=>shift(s,13)],
+  caesar:[s=>shift(s,3),s=>shift(s,-3)]
+};
+
+/* Kode */
+function detect(s){
+  const t=s.trim();
+  if(/^[{[]/.test(t)){try{JSON.parse(t);return 'json'}catch{}}
+  if(/^<\?php/i.test(t))return 'php';
+  if(/^<\?xml/i.test(t))return 'xml';
+  if(/^<(!doctype|!--|[a-z])[\s\S]*>$/i.test(t))return 'html';
+  if(/^(select\s[\s\S]+\sfrom\s|insert\s+into|create\s+table|update\s+\w+\s+set)/i.test(t))return 'sql';
+  if(/^\s*(def \w+\(.*\):|from [\w.]+ import |import \w+\s*$)/m.test(t))return 'python';
+  if(/\b(const|let|var|function)\s|=>|console\.|^\s*(import|export)\s/m.test(t))return 'javascript';
+  if(/^\s*(@media|@import|@font-face|[^=();\n]+\{\s*[\w-]+\s*:)/m.test(t))return 'css';
+  return 'generic';
+}
+const need=x=>{if(!x)throw Error('Library gagal dimuat. Cek internet lalu refresh.')};
+function beautify(s,l){
+  const o={indent_size:2};
+  if(l==='json')return JSON.stringify(JSON.parse(s),null,2);
+  if(l==='generic')return s.split('\n').map(x=>x.trimEnd()).join('\n').trim();
+  const f={javascript:'js_beautify',css:'css_beautify',html:'html_beautify',xml:'html_beautify'}[l];
+  if(!f)throw Error('Beautify belum mendukung bahasa ini.');
+  need(window[f]);return window[f](s,o);
+}
+function minify(s,l){
+  if(l==='json')return JSON.stringify(JSON.parse(s));
+  if(l==='javascript'){need(window.Terser);return Terser.minify_sync(s).code}
+  if(l==='css')return s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{};,])\s*/g,'$1').replace(/:\s+/g,':').replace(/;}/g,'}').trim();
+  if(l==='html'||l==='xml')return s.replace(/>\s+</g,'> <').trim();
+  if(l==='generic')return s.trim();
+  throw Error('Minify belum mendukung bahasa ini.');
+}
+function obfuscate(s,l){
+  if(l!=='javascript')throw Error('Obfuscate hanya untuk JavaScript.');
+  need(window.JavaScriptObfuscator);
+  return JavaScriptObfuscator.obfuscate(s,{stringArray:true,stringArrayEncoding:['base64']}).getObfuscatedCode();
+}
+function deobfuscate(s){
+  const m=s.match(/const encoded\s*=\s*(["'])([A-Za-z0-9+/=]+)\1/);
+  if(m)return unb64(m[2]);
+  need(window.js_beautify);return js_beautify(s,{indent_size:2,unescape_strings:true});
+}
+
+function run(){
+  const s=input.value;
+  if(!s.trim()){toast('Isi input dulu.');input.focus();return}
+  const l=$('lang').value==='auto'?detect(s):$('lang').value,m=$('method').value;
+  try{
+    const r=mode==='encode'?codec[m][0](s):mode==='decode'?codec[m][1](s)
+      :mode==='beautify'?beautify(s,l):mode==='minify'?minify(s,l)
+      :mode==='obfuscate'?obfuscate(s,l):deobfuscate(s);
+    output.value=r;output.scrollTop=output.scrollLeft=0;update();
+    if(s.length>50000||r.length>50000){toast('Berhasil. Terlalu panjang untuk disimpan di riwayat.');return}
+    history_=[{mode,method:m,preview:s.slice(0,60),source:s,result:r,date:new Date().toLocaleString('id-ID')},...history_].slice(0,15);
+    saveHistory();toast('Berhasil diproses.');
+  }catch(e){output.value='';update();toast('Gagal: '+e.message)}
+}
+
+/* Riwayat */
+function saveHistory(){
+  try{localStorage.setItem(KEY,JSON.stringify(history_))}catch{toast('Riwayat tidak bisa disimpan.')}
+  renderHistory();
+}
+function renderHistory(){
+  const list=$('historyList');list.replaceChildren();
+  if(!history_.length){list.textContent='Belum ada riwayat.';return}
+  history_.forEach(h=>{
+    const row=document.createElement('div'),info=document.createElement('span'),btn=document.createElement('button');
+    row.className='row';info.textContent=h.mode+': '+h.preview+' ('+h.date+')';btn.textContent='Muat';
+    btn.onclick=()=>{input.value=h.source;output.value=h.result;setMode(h.mode);if(h.method)$('method').value=h.method;update();scrollTo(0,0)};
+    row.append(info,btn);list.append(row);
+  });
+}
+
+/* Kontrol */
+async function load(f){
+  if(!f)return;
+  if(f.size>2e6){toast('File maksimal 2 MB.');return}
+  input.value=await f.text();update();toast('Dimuat: '+f.name);
+}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('runBtn').onclick=run;
+$('uploadBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
+$('drop').ondragleave=()=>$('drop').classList.remove('drag');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');load(e.dataTransfer.files[0])};
+$('pasteBtn').onclick=async()=>{try{input.value=await navigator.clipboard.readText();update()}catch{toast('Clipboard ditolak, paste manual.')}};
+$('clearBtn').onclick=()=>{input.value='';update();input.focus()};
+$('resetBtn').onclick=()=>{input.value=output.value='';update()};
+$('swapBtn').onclick=()=>{
+  if(!output.value){toast('Belum ada hasil.');return}
+  [input.value,output.value]=[output.value,input.value];
+  if(mode==='encode')setMode('decode');else if(mode==='decode')setMode('encode');
+  update();
+};
+$('copyBtn').onclick=async()=>{
+  if(!output.value){toast('Belum ada hasil.');return}
+  try{await navigator.clipboard.writeText(output.value)}catch{output.select();document.execCommand('copy')}
+  toast('Disalin.');
+};
+$('downloadBtn').onclick=()=>{
+  if(!output.value){toast('Belum ada hasil.');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([output.value],{type:'text/plain'}));
+  a.download='ransvelt-output.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('historyBtn').onclick=()=>{$('historyPanel').hidden=!$('historyPanel').hidden;if(!$('historyPanel').hidden)$('historyPanel').scrollIntoView()};
+$('clearHistory').onclick=()=>{if(confirm('Hapus semua riwayat?')){history_=[];saveHistory()}};
+input.oninput=update;
+input.onscroll=()=>$('inLines').scrollTop=input.scrollTop;
+output.onscroll=()=>$('outLines').scrollTop=output.scrollTop;
+document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run()};
+renderHistory();
+
+/* Popup pilihan bahasa & metode */
+const icons={auto:'wand-magic-sparkles',javascript:'js',typescript:'js',html:'html5',css:'css3-alt',json:'file-code',python:'python',php:'php',sql:'database',xml:'code',generic:'file-lines',base64:'fingerprint',url:'link',hex:'hashtag',binary:'microchip',unicode:'language',rot13:'rotate',caesar:'key'};
+const icon=v=>`<i class="fa-${['javascript','typescript','html','css','python','php'].includes(v)?'brands':'solid'} fa-${icons[v]}"></i>`;
+const dlg=document.createElement('dialog');
+dlg.innerHTML='<header><strong class="hand"></strong><button aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></header><input type="search" placeholder="Cari..." aria-label="Cari"><div class="grid"></div>';
+document.body.append(dlg);
+const [title,close,search,grid]=['strong','button','input','.grid'].map(q=>dlg.querySelector(q));
+const picks=[['lang','Pilih bahasa'],['method','Pilih metode']].map(([id,label])=>{
+  const sel=$(id),btn=document.createElement('button');
+  btn.type='button';btn.className='pick';sel.after(btn);
+  const show=()=>{
+    grid.replaceChildren(...[...sel.options].filter(o=>o.text.toLowerCase().includes(search.value.toLowerCase())).map(o=>{
+      const b=document.createElement('button');
+      b.innerHTML=icon(o.value)+'<span></span>';b.lastChild.textContent=o.text;
+      if(o.value===sel.value)b.className='on';
+      b.onclick=()=>{sel.value=o.value;sync();dlg.close()};
+      return b;
+    }));
+  };
+  btn.onclick=e=>{e.preventDefault();title.textContent=label;search.value='';search.oninput=show;show();dlg.showModal()};
+  return {sel,btn};
+});
+function sync(){
+  picks.forEach(({sel,btn})=>{
+    btn.disabled=sel.disabled;
+    btn.innerHTML=icon(sel.value)+'<span></span><i class="fa-solid fa-chevron-down"></i>';
+    btn.querySelector('span').textContent=sel.selectedOptions[0].text;
+  });
+}
+close.onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+const baseUpdate=update,baseMode=setMode;
+update=()=>{baseUpdate();sync()};
+setMode=m=>{baseMode(m);sync()};
+update();
+</script>
+</body>
+</html>
